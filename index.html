@@ -148,9 +148,9 @@
   }
   .modal h2 { font-size: 16px; margin: 0 0 14px; color: var(--accent); }
   .modal label { display: block; font-size: 12px; color: var(--text-dim); margin: 12px 0 4px; }
-  .modal input {
+  .modal input, .modal select {
     width: 100%; background: var(--bg-panel-2); border: 1px solid var(--grid-line); color: var(--text);
-    border-radius: 8px; padding: 9px 10px; font-size: 13px;
+    border-radius: 8px; padding: 9px 10px; font-size: 13px; font-family: inherit;
   }
   .modal .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
   .modal button {
@@ -165,45 +165,50 @@
 <div class="wrap">
 
   <header class="app-head">
-    <h1>Raspored — FERIT</h1>
-    <button class="icon-btn" id="settingsBtn" aria-label="Postavke" title="Postavke">&#9881;</button>
+    <h1 data-i18n="title">Raspored — FERIT</h1>
+    <button class="icon-btn" id="settingsBtn" data-i18n-attr="aria-label:settings,title:settings" aria-label="Postavke" title="Postavke">&#9881;</button>
   </header>
 
   <div class="week-nav">
-    <button id="prevWeek" aria-label="Prethodni tjedan">&#8592;</button>
+    <button id="prevWeek" data-i18n-attr="aria-label:prevWeek" aria-label="Prethodni tjedan">&#8592;</button>
     <div class="label" id="weekLabel">—</div>
-    <button id="nextWeek" aria-label="Sljedeći tjedan">&#8594;</button>
+    <button id="nextWeek" data-i18n-attr="aria-label:nextWeek" aria-label="Sljedeći tjedan">&#8594;</button>
   </div>
-  <button class="today-btn" id="todayBtn">Danas</button>
+  <button class="today-btn" id="todayBtn" data-i18n="today">Danas</button>
 
   <div class="cal-bar">
-    <button id="icsBtn" disabled>Preuzmi tjedan za kalendar (.ics)</button>
-    <div class="sync-status">Ili klikni na pojedini termin da ga dodaš u Google kalendar.</div>
+    <button id="icsBtn" data-i18n="icsBtn" disabled>Preuzmi tjedan za kalendar (.ics)</button>
+    <div class="sync-status" data-i18n="icsHint">Ili klikni na pojedini termin da ga dodaš u Google kalendar.</div>
   </div>
 
   <div id="scheduleRoot">
-    <div class="status-note">Učitavanje…</div>
+    <div class="status-note" data-i18n="loading">Učitavanje…</div>
   </div>
 
 </div>
 
 <div class="modal-back" id="settingsModal" style="display:none">
   <div class="modal">
-    <h2>Postavke</h2>
-    <label for="cfgGroup">Kod grupe (zadnji dio URL-a rasporeda, npr. 1-60)</label>
+    <h2 data-i18n="settings">Postavke</h2>
+    <label for="cfgLang" data-i18n="lblLang">Jezik / Language</label>
+    <select id="cfgLang">
+      <option value="hr">Hrvatski</option>
+      <option value="en">English</option>
+    </select>
+    <label for="cfgGroup" data-i18n="lblGroup">Kod grupe (zadnji dio URL-a rasporeda, npr. 1-60)</label>
     <input id="cfgGroup" placeholder="1-60">
-    <label for="cfgLvGroup">Grupa za laboratorijske vježbe (npr. RI-LV2, prazno = sve)</label>
+    <label for="cfgLvGroup" data-i18n="lblLv">Grupa za laboratorijske vježbe (npr. RI-LV2, prazno = sve)</label>
     <input id="cfgLvGroup" placeholder="RI-LV2">
-    <label for="cfgTkGroup">Grupa za tjelesni (npr. RI-LV1, prazno = sve grupe)</label>
-    <input id="cfgTkGroup" placeholder="prazno = sve">
+    <label for="cfgTkGroup" data-i18n="lblTk">Grupa za tjelesni (npr. RI-LV1, prazno = sve grupe)</label>
+    <input id="cfgTkGroup" data-i18n-attr="placeholder:phEmpty" placeholder="prazno = sve">
     <div id="proxyField">
-      <label for="cfgProxy">URL Cloudflare Worker proxyja</label>
+      <label for="cfgProxy" data-i18n="lblProxy">URL Cloudflare Worker proxyja</label>
       <input id="cfgProxy" placeholder="https://tvoj-worker.workers.dev">
     </div>
-    <p class="hint">Kod grupe je zadnji dio linka na službenom rasporedu (npr. .../2026-10-05/<b>2-60</b>). Postavke se spremaju samo u tvom pregledniku.</p>
+    <p class="hint" data-i18n-html="hint">Kod grupe je zadnji dio linka na službenom rasporedu (npr. .../2026-10-05/<b>2-60</b>). Postavke se spremaju samo u tvom pregledniku.</p>
     <div class="modal-actions">
-      <button class="ghost" id="cfgCancel">Odustani</button>
-      <button class="primary" id="cfgSave">Spremi</button>
+      <button class="ghost" id="cfgCancel" data-i18n="cancel">Odustani</button>
+      <button class="primary" id="cfgSave" data-i18n="save">Spremi</button>
     </div>
   </div>
 </div>
@@ -216,7 +221,100 @@ const LS = {
   proxy: "raspored_proxy",
   lvGroup: "raspored_lv_group",
   tkGroup: "raspored_tk_group",
+  lang: "raspored_lang",
 };
+
+// ---------- jezik / i18n ----------
+const I18N = {
+  hr: {
+    title: "Raspored — FERIT",
+    settings: "Postavke",
+    today: "Danas",
+    prevWeek: "Prethodni tjedan",
+    nextWeek: "Sljedeći tjedan",
+    icsBtn: "Preuzmi tjedan za kalendar (.ics)",
+    icsHint: "Ili klikni na pojedini termin da ga dodaš u Google kalendar.",
+    loading: "Učitavanje…",
+    needGroup: "Upiši kod svoje grupe u postavkama (⚙).",
+    needProxy: "Prvo u postavkama (⚙) unesi URL svog Cloudflare Worker proxyja.",
+    proxyFail: "Ne mogu se spojiti na proxy. Provjeri URL u postavkama.",
+    noSchedule: "Za ovaj tjedan još nema objavljenog rasporeda.",
+    lblLang: "Jezik / Language",
+    lblGroup: "Kod grupe (zadnji dio URL-a rasporeda, npr. 1-60)",
+    lblLv: "Grupa za laboratorijske vježbe (npr. RI-LV2, prazno = sve)",
+    lblTk: "Grupa za tjelesni (npr. RI-LV1, prazno = sve grupe)",
+    lblProxy: "URL Cloudflare Worker proxyja",
+    phEmpty: "prazno = sve",
+    hint: "Kod grupe je zadnji dio linka na službenom rasporedu (npr. .../2026-10-05/<b>2-60</b>). Postavke se spremaju samo u tvom pregledniku.",
+    cancel: "Odustani",
+    save: "Spremi",
+    P: "Predavanje", AV: "AV", LV: "LV", KV: "KV", UNK: "Nepoznato",
+    days: ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"],
+    locale: "hr-HR",
+  },
+  en: {
+    title: "Timetable — FERIT",
+    settings: "Settings",
+    today: "Today",
+    prevWeek: "Previous week",
+    nextWeek: "Next week",
+    icsBtn: "Download week for calendar (.ics)",
+    icsHint: "Or click an event to add it to Google Calendar.",
+    loading: "Loading…",
+    needGroup: "Enter your group code in settings (⚙).",
+    needProxy: "First enter your Cloudflare Worker proxy URL in settings (⚙).",
+    proxyFail: "Can't reach the proxy. Check the URL in settings.",
+    noSchedule: "No schedule has been published for this week yet.",
+    lblLang: "Jezik / Language",
+    lblGroup: "Group code (last part of the schedule URL, e.g. 1-60)",
+    lblLv: "Lab exercises group (e.g. RI-LV2, empty = all)",
+    lblTk: "Physical education group (e.g. RI-LV1, empty = all groups)",
+    lblProxy: "Cloudflare Worker proxy URL",
+    phEmpty: "empty = all",
+    hint: "The group code is the last part of the link on the official schedule (e.g. .../2026-10-05/<b>2-60</b>). Settings are saved only in your browser.",
+    cancel: "Cancel",
+    save: "Save",
+    P: "Lecture", AV: "Tutorial", LV: "Lab", KV: "Design", UNK: "Unknown",
+    days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    locale: "en-GB",
+  },
+};
+
+let lang = localStorage.getItem(LS.lang) === "en" ? "en" : "hr";
+const t = k => I18N[lang][k];
+
+// Prijevod naziva kolegija (ključ = hrvatski naziv točno kako stiže s FERIT-a).
+// Ako naziva nema u mapi, prikazuje se original. Dopuni po potrebi.
+const COURSE_EN = {
+  "Matematika I": "Mathematics I",
+  "Matematika II": "Mathematics II",
+  "Elektronika I": "Electronics I",
+  "Elektronika II": "Electronics II",
+  "Tjelesna kultura": "Physical Education",
+  "Fizika": "Physics",
+  "Osnove elektrotehnike": "Fundamentals of Electrical Engineering",
+  "Programiranje": "Programming",
+  "Programiranje I": "Programming I",
+  "Programiranje II": "Programming II",
+  "Digitalna logika": "Digital Logic",
+  "Engleski jezik": "English Language",
+};
+function courseName(name) {
+  return lang === "en" ? (COURSE_EN[name] || name) : name;
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-attr]").forEach(el => {
+    el.dataset.i18nAttr.split(",").forEach(pair => {
+      const [attr, key] = pair.split(":");
+      el.setAttribute(attr, t(key));
+    });
+  });
+}
 
 let cfg = {
   group: localStorage.getItem(LS.group) || "",
@@ -249,7 +347,7 @@ function fmtWeekLabel(monday) {
   const sunday = new Date(monday);
   sunday.setDate(sunday.getDate() + 6);
   const opts = { day: "2-digit", month: "2-digit", year: "numeric" };
-  return `${monday.toLocaleDateString("hr-HR", opts)} – ${sunday.toLocaleDateString("hr-HR", opts)}`;
+  return `${monday.toLocaleDateString(t("locale"), opts)} – ${sunday.toLocaleDateString(t("locale"), opts)}`;
 }
 function zagrebDateKey(isoUtc) {
   const d = new Date(isoUtc);
@@ -259,13 +357,6 @@ function zagrebTime(isoUtc) {
   const d = new Date(isoUtc);
   return new Intl.DateTimeFormat("hr-HR", { timeZone: "Europe/Zagreb", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
 }
-function zagrebDayLabel(dateKey) {
-  const d = new Date(dateKey + "T12:00:00Z");
-  const names = ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"];
-  const label = names[d.getUTCDay()];
-  const [y, m, day] = dateKey.split("-");
-  return `${label} ${day}.${m}.${y}.`;
-}
 
 // ---------- ucitavanje rasporeda ----------
 async function loadWeek() {
@@ -273,18 +364,18 @@ async function loadWeek() {
   document.getElementById("weekLabel").textContent = fmtWeekLabel(currentMonday);
 
   if (!cfg.proxy) {
-    root.innerHTML = `<div class="status-note error">Prvo u postavkama (⚙) unesi URL svog Cloudflare Worker proxyja.</div>`;
+    root.innerHTML = `<div class="status-note error">${escapeHtml(t("needProxy"))}</div>`;
     return;
   }
 
   if (!cfg.group) {
-    root.innerHTML = `<div class="status-note error">Upiši kod svoje grupe u postavkama (⚙).</div>`;
+    root.innerHTML = `<div class="status-note error">${escapeHtml(t("needGroup"))}</div>`;
     currentEvents = [];
     updateAddAllState();
     return;
   }
 
-  root.innerHTML = `<div class="status-note">Učitavanje…</div>`;
+  root.innerHTML = `<div class="status-note">${escapeHtml(t("loading"))}</div>`;
   const dateStr = fmtISODate(currentMonday);
   const url = `${cfg.proxy.replace(/\/$/, "")}/?date=${dateStr}&group=${encodeURIComponent(cfg.group)}`;
 
@@ -310,18 +401,19 @@ async function loadWeek() {
     });
     renderWeek();
   } catch (err) {
-    root.innerHTML = `<div class="status-note error">Ne mogu se spojiti na proxy. Provjeri URL u postavkama.</div>`;
+    root.innerHTML = `<div class="status-note error">${escapeHtml(t("proxyFail"))}</div>`;
     currentEvents = [];
     updateAddAllState();
   }
 }
 
+// Samo boje; nazivi tipova dolaze iz t(typeKey)
 const TYPE_STYLE = {
-  P: { label: "Predavanje", color: "var(--type-p)" },
-  AV: { label: "AV", color: "var(--type-av)" },
-  LV: { label: "LV", color: "var(--type-lv)" },
-  KV: { label: "KV", color: "var(--type-kv)" },
-  UNK: { label: "Nepoznato", color: "var(--type-unk)" },
+  P: { color: "var(--type-p)" },
+  AV: { color: "var(--type-av)" },
+  LV: { color: "var(--type-lv)" },
+  KV: { color: "var(--type-kv)" },
+  UNK: { color: "var(--type-unk)" },
 };
 
 // FERIT-ov "text" parametar zna izgledati npr. "Elektronika I AV - auditorne
@@ -347,7 +439,7 @@ function parseEventTitle(title) {
     .replace(/[\s-]+$/, "")
     .trim();
 
-  return { course: course || rest.trim(), type: TYPE_STYLE[typeKey], room };
+  return { course: course || rest.trim(), typeKey, type: TYPE_STYLE[typeKey], room };
 }
 
 // Standardni FERIT satni blokovi (90 min nastava + 15 min stanka) — koriste
@@ -375,12 +467,12 @@ const PX_PER_MIN = 0.85;
 function renderWeek() {
   const root = document.getElementById("scheduleRoot");
   if (currentEvents.length === 0) {
-    root.innerHTML = `<div class="empty-note">Za ovaj tjedan još nema objavljenog rasporeda.</div>`;
+    root.innerHTML = `<div class="empty-note">${escapeHtml(t("noSchedule"))}</div>`;
     updateAddAllState();
     return;
   }
 
-  const dayNames = ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"];
+  const dayNames = t("days");
   const todayKey = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zagreb" }).format(new Date());
 
   const days = [];
@@ -452,9 +544,9 @@ function renderWeek() {
            style="top:${top}px; height:${h}px; background:${p.type.color};" title="${escapeHtml(ev.details || "")}">
           <div class="ev-head">
             <span class="ev-time-range">${zagrebTime(ev.start)}–${zagrebTime(ev.end)}</span>
-            <span class="ev-type-tag">${escapeHtml(p.type.label)}</span>
+            <span class="ev-type-tag">${escapeHtml(t(p.typeKey))}</span>
           </div>
-          <div class="ev-title">${escapeHtml(p.course)}</div>
+          <div class="ev-title">${escapeHtml(courseName(p.course))}</div>
           ${p.room ? `<div class="ev-room">📍 ${escapeHtml(p.room)}</div>` : ""}
         </a>
       `;
@@ -479,6 +571,7 @@ document.getElementById("todayBtn").onclick = () => { currentMonday = mondayOf(n
 // ---------- postavke ----------
 const modal = document.getElementById("settingsModal");
 document.getElementById("settingsBtn").onclick = () => {
+  document.getElementById("cfgLang").value = lang;
   document.getElementById("cfgGroup").value = cfg.group;
   document.getElementById("cfgProxy").value = cfg.proxy;
   document.getElementById("proxyField").style.display = DEFAULT_PROXY ? "none" : "block";
@@ -494,10 +587,13 @@ document.getElementById("cfgSave").onclick = () => {
   cfg.proxy = document.getElementById("cfgProxy").value.trim() || DEFAULT_PROXY;
   cfg.lvGroup = document.getElementById("cfgLvGroup").value.trim();
   cfg.tkGroup = document.getElementById("cfgTkGroup").value.trim();
+  lang = document.getElementById("cfgLang").value === "en" ? "en" : "hr";
+  localStorage.setItem(LS.lang, lang);
   localStorage.setItem(LS.lvGroup, cfg.lvGroup);
   localStorage.setItem(LS.tkGroup, cfg.tkGroup);
   localStorage.setItem(LS.group, cfg.group);
   localStorage.setItem(LS.proxy, cfg.proxy);
+  applyLang();
   modal.style.display = "none";
   loadWeek();
 };
@@ -557,6 +653,7 @@ if ("serviceWorker" in navigator) {
 
 // ---------- start ----------
 window.addEventListener("load", () => {
+  applyLang();
   if (!cfg.proxy || !cfg.group) {
     document.getElementById("settingsBtn").click();
   }
