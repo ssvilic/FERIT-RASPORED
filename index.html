@@ -222,6 +222,7 @@ const LS = {
   lvGroup: "raspored_lv_group",
   tkGroup: "raspored_tk_group",
   lang: "raspored_lang",
+  tr: "raspored_course_tr",
 };
 
 // ---------- jezik / i18n ----------
@@ -299,8 +300,43 @@ const COURSE_EN = {
   "Digitalna logika": "Digital Logic",
   "Engleski jezik": "English Language",
 };
+// Automatski prijevod (fallback): MyMemory API, rezultati se spremaju u localStorage
+let trCache = {};
+try { trCache = JSON.parse(localStorage.getItem(LS.tr) || "{}"); } catch (e) { trCache = {}; }
+const trPending = new Set();
+
 function courseName(name) {
-  return lang === "en" ? (COURSE_EN[name] || name) : name;
+  if (lang !== "en") return name;
+  return COURSE_EN[name] || trCache[name] || name;
+}
+
+async function fetchTranslation(name) {
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(name)}&langpair=hr|en`;
+  const resp = await fetch(url);
+  const data = await resp.json();
+  const txt = data && data.responseData && data.responseData.translatedText;
+  if (data.responseStatus !== 200 || !txt || /MYMEMORY WARNING/i.test(txt)) throw new Error("tr fail");
+  return txt.trim();
+}
+
+async function translatePending() {
+  if (lang !== "en") return;
+  const els = [...document.querySelectorAll(".ev-title[data-course]")];
+  const missing = [...new Set(els.map(el => el.dataset.course))]
+    .filter(n => !COURSE_EN[n] && !trCache[n] && !trPending.has(n));
+  for (const name of missing) {
+    trPending.add(name);
+    try {
+      trCache[name] = await fetchTranslation(name);
+      try { localStorage.setItem(LS.tr, JSON.stringify(trCache)); } catch (e) {}
+      document.querySelectorAll(".ev-title[data-course]").forEach(el => {
+        if (el.dataset.course === name) el.textContent = trCache[name];
+      });
+    } catch (e) {
+      // ostaje hrvatski naziv; pokušat će se opet kod sljedećeg učitavanja
+    }
+    trPending.delete(name);
+  }
 }
 
 function applyLang() {
@@ -546,7 +582,7 @@ function renderWeek() {
             <span class="ev-time-range">${zagrebTime(ev.start)}–${zagrebTime(ev.end)}</span>
             <span class="ev-type-tag">${escapeHtml(t(p.typeKey))}</span>
           </div>
-          <div class="ev-title">${escapeHtml(courseName(p.course))}</div>
+          <div class="ev-title" data-course="${escapeHtml(p.course)}">${escapeHtml(courseName(p.course))}</div>
           ${p.room ? `<div class="ev-room">📍 ${escapeHtml(p.room)}</div>` : ""}
         </a>
       `;
@@ -557,6 +593,7 @@ function renderWeek() {
   html += `</div></div>`;
   root.innerHTML = html;
   updateAddAllState();
+  translatePending();
 }
 
 function escapeHtml(s) {
