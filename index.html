@@ -222,7 +222,7 @@ const LS = {
   lvGroup: "raspored_lv_group",
   tkGroup: "raspored_tk_group",
   lang: "raspored_lang",
-  tr: "raspored_course_tr",
+  tr: "raspored_course_tr_v2",
 };
 
 // ---------- jezik / i18n ----------
@@ -310,13 +310,35 @@ function courseName(name) {
   return COURSE_EN[name] || trCache[name] || name;
 }
 
-async function fetchTranslation(name) {
+async function trMyMemory(name) {
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(name)}&langpair=hr|en`;
   const resp = await fetch(url);
   const data = await resp.json();
   const txt = data && data.responseData && data.responseData.translatedText;
-  if (data.responseStatus !== 200 || !txt || /MYMEMORY WARNING/i.test(txt)) throw new Error("tr fail");
+  if (Number(data.responseStatus) !== 200 || !txt || /MYMEMORY WARNING/i.test(txt)) throw new Error("MyMemory: " + (data.responseDetails || "bad response"));
   return txt.trim();
+}
+
+async function trGoogle(name) {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=hr&tl=en&dt=t&q=${encodeURIComponent(name)}`;
+  const resp = await fetch(url);
+  const data = await resp.json();
+  const txt = (data[0] || []).map(s => s[0]).join("");
+  if (!txt) throw new Error("Google: empty");
+  return txt.trim();
+}
+
+async function fetchTranslation(name) {
+  for (const provider of [trMyMemory, trGoogle]) {
+    try {
+      const txt = await provider(name);
+      // ako je rezultat isti kao original, prijevod nije uspio — probaj sljedeći izvor
+      if (txt && txt.toLowerCase() !== name.toLowerCase()) return txt;
+    } catch (e) {
+      console.warn("Prijevod nije uspio:", name, e.message);
+    }
+  }
+  throw new Error("no translation");
 }
 
 async function translatePending() {
